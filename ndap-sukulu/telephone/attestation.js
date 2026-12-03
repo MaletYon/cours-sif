@@ -75,7 +75,7 @@
         a.periode || a.continue_ ?
         "a atteint, le <b>" + esc(dateLongue(a.date)) + "</b>, la note minimale du module " + a.module + " de la formation <b>" + esc(x.titre) + " (" + esc(x.sigle) + ")</b>.</p>" :
         "a validé, le <b>" + esc(dateLongue(a.date)) + "</b>, " + (doc ? "son parcours <b>" + esc(a.titre) + "</b>" : "le module " + a.module) + " du cours <b>" + esc(x.titre) + " (" + esc(x.sigle) + ")</b>.</p>") +
-      '<div class="att-chiffres">' + tuiles.map(function (t) { return "<div><b>" + t[0] + "</b><span>" + t[1] + "</span></div>"; }).join("") + "</div>" +
+      '<div class="att-chiffres">' + tuiles.map(function (t) { return "<div><b" + (String(t[0]).length > 8 ? ' style="font-size:15pt;white-space:nowrap;line-height:1.55"' : "") + ">" + t[0] + "</b><span>" + t[1] + "</span></div>"; }).join("") + "</div>" +
       '<p class="att-chap"><b>Chapitres évalués :</b> ' + esc((a.chapitres || []).join(" · ")) + "</p></div>" +
       '<footer class="att-bas"><div class="att-qr" data-lien="' + esc(x.lien) + '">' + qr(x.lien) + "</div><div><p>Attestation produite par " + (x.texte_bas ? "la salle de classe" : "l'espace enseignant") + " NDAP SUKULU sous le N° <b>" + esc(a.numero) +
       "</b>. " + (x.texte_bas ? esc(x.texte_bas) : "Elle atteste un résultat de contrôle continu obtenu à distance, sans surveillance des épreuves. Elle n'est ni un diplôme ni un relevé de notes officiel et n'engage pas l'établissement où le cours est dispensé. " +
