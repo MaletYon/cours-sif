@@ -19,6 +19,10 @@
     document.getElementById("bandeau").textContent = C.bandeau;
     document.getElementById("sous").textContent = C.sigle + " · " + C.titre;
     document.getElementById("pied").textContent = C.pied;
+  // logo de l'organisme à l'extrême droite du pied de page, MaletYon à gauche (cours.yaml « logo_pied »), facultatif
+  (function () { var sp = document.getElementById("pied"); if (C.logo_pied && sp && !document.getElementById("logo-pied")) { var ft = sp.parentNode, im = document.createElement("img"); im.id = "logo-pied"; im.src = "img/" + C.logo_pied; im.alt = ""; im.style.margin = "0 0 0 8px"; ft.style.display = "flex"; ft.style.alignItems = "center"; ft.style.justifyContent = "space-between"; ft.appendChild(im); } })();
+  // cours.yaml « logos_pied » : logos des partenaires alignés après le texte du pied de page (RESUC, 02/12/2026)
+  (function () { var sp = document.getElementById("pied"); if (C.logos_pied && C.logos_pied.length && sp && !document.getElementById("logos-pied")) { var d = document.createElement("span"); d.id = "logos-pied"; d.style.cssText = "display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;margin:6px 0 0 10px;vertical-align:middle;max-width:100%"; C.logos_pied.forEach(function (f) { var im = document.createElement("img"); im.src = "img/" + f; im.alt = ""; im.style.cssText = "height:34px;width:auto;background:#fff;padding:2px;border-radius:4px"; d.appendChild(im); }); sp.parentNode.insertBefore(d, sp.nextSibling); } })();
     document.title = "NDAP SUKULU · " + C.sigle;
     document.getElementById("menu").innerHTML = "";
     try { var t = localStorage.getItem("ndap-sukulu:theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
@@ -36,7 +40,7 @@
     window.NS_SCELLE = function (id, boite) { if (attente[id]) attente[id](boite); };
     function charger(rel) {
       return new Promise(function (ok, ko) {
-        attente[rel] = ok;
+        attente[rel.replace(/^(\.\.\/)+/, "")] = ok;   // le fichier scellé s'annonce sous « scelle/… », même appelé depuis telephone/
         var s = document.createElement("script");
         s.src = rel; s.onerror = ko;
         document.body.appendChild(s);
@@ -52,10 +56,10 @@
       var h = (a.getAttribute("href") || "").split("#"), rel = (D.fichiers_scelles || {})[h[0]];
       if (!rel) return;
       ev.preventDefault();
-      var pdf = /\.pdf$/i.test(h[0]);
+      var pdf = /\.pdf$/i.test(h[0]) && !a.hasAttribute("download");   // « download » : enregistrer au lieu d'ouvrir
       var fen = pdf ? window.open("about:blank", "_blank") : null;
       ouvrirFichier(rel).then(function (brut) {
-        var url = URL.createObjectURL(new Blob([brut], { type: pdf ? "application/pdf" : "application/octet-stream" }));
+        var url = URL.createObjectURL(new Blob([brut], { type: /\.pdf$/i.test(h[0]) ? "application/pdf" : "application/octet-stream" }));
         if (pdf) { fen.location = url + (h[1] ? "#" + h[1] : ""); return; }
         var t = document.createElement("a");
         t.href = url; t.download = h[0].split("/").pop();
@@ -72,7 +76,7 @@
       location.hash = "#/accueil"; location.reload();
     };
     var s = document.createElement("script");
-    s.src = C.mode === "evaluation" ? "eval.js?v=202611131527" : "app.js?v=202611131527";   // évaluation sans corrigé, ou révision
+    s.src = C.mode === "evaluation" ? "eval.js?v=202612031018" : "app.js?v=202612031018";   // évaluation sans corrigé, ou révision
     document.body.appendChild(s);
   }
 
@@ -94,7 +98,9 @@
       '<form id="f-cnx" autocomplete="on"><label class="champ">Matricule<input id="mat" autocomplete="username" autocapitalize="characters" required></label>' +
       '<label class="champ">Mot de passe<input type="password" id="mdp" autocomplete="current-password" required></label>' +
       '<div class="actions"><button class="btn" type="submit" id="ok">Se connecter</button></div></form>' +
-      '<p id="msg" class="message' + (msg ? " ko" : "") + '">' + esc(msg || "") + "</p></div>" +
+      '<p id="msg" class="message' + (msg ? " ko" : "") + '">' + esc(msg || "") + "</p>" +
+      // note d'information sur les données personnelles, lisible avant la connexion (formations continues)
+      (C.protection_donnees_lien ? '<p class="petit" style="margin-bottom:0"><a href="' + esc(C.protection_donnees_lien) + '" target="_blank" rel="noopener">Protection de vos données personnelles</a></p>' : "") + "</div>" +
       (aDemo() ? '<div class="carte"><h3 style="margin-top:0">Essayer NDAP SUKULU</h3><p class="petit">Compte de démonstration, ouvert à tous : ' +
         "matricule <b>" + esc(K.DEMO.matricule) + "</b>, mot de passe <b>" + esc(K.DEMO.motDePasse) + "</b>. " +
         "Vos essais restent sur cet appareil et ne sont jamais transmis à l'enseignant.</p></div>" : ""));
